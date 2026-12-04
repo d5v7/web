@@ -128,7 +128,24 @@
           </li>
         {/each}
       </ul>
-      <p class="all-link"><a href="/blogs">All posts →</a></p>
+      <p class="all-link">
+        <a href="/blogs">
+          All posts
+          <svg
+            aria-hidden="true"
+            width="0.9em"
+            height="0.9em"
+            viewBox="0 0 16 16"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="1.25"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+          >
+            <path d="M2 8h12m-4-4 4 4-4 4" />
+          </svg>
+        </a>
+      </p>
     </section>
   {/if}
 
@@ -302,7 +319,12 @@
     font-size: 0.85rem;
   }
 
-  .all-link a { color: #2d6a4f; }
+  .all-link a {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.25em;
+    color: #2d6a4f;
+  }
   .all-link a:hover { color: #000; }
 
   .chat-cta {
