@@ -146,8 +146,6 @@
 
   .talk-event a:hover, .talk-event a:focus-visible {
     color: #2d6a4f;
-    text-decoration: underline;
-    text-underline-offset: 0.15em;
   }
 
   .talk-links {
@@ -228,26 +226,19 @@
 
   @media (max-width: 580px) {
     .talk {
-      grid-template-columns: minmax(0, 1fr) auto;
-      gap: 0.2rem 0.75rem;
+      grid-template-columns: minmax(0, 1fr);
+      gap: 0.35rem;
+      padding: 1rem 0;
     }
 
-    .talk-date {
-      grid-column: 1 / -1;
-    }
-
-    .video-preview {
-      width: 120px;
-    }
-  }
-
-  @media (max-width: 380px) {
-    .talk {
-      grid-template-columns: 1fr;
+    .talk-sub {
+      align-items: flex-start;
+      flex-direction: column;
+      gap: 0.35rem;
     }
 
     .video-preview {
-      width: min(100%, 160px);
+      width: min(100%, 180px);
       margin-top: 0.35rem;
     }
   }
