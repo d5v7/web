@@ -15,7 +15,7 @@ export const talks: Talk[] = [
 		event: 'DevFest 2026 (Google Developers Group)',
 		eventLink: 'https://devfest.gdgchennai.in',
 		location: 'Chennai, India',
-		video: null,
+		video: 'https://youtu.be/aUT399-qdME?si=cF1VwDusk6yoVrIW',
 		slides: 'https://www.figma.com/slides/uU5mORFYbpe0O6YBKCbehG'
 	},
 	{
