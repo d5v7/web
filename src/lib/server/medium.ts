@@ -1,5 +1,6 @@
 export interface Post {
 	slug: string;
+	legacySlug: string;
 	title: string;
 	link: string;
 	date: string;
@@ -140,7 +141,7 @@ export async function fetchPosts(fetchFn: typeof fetch): Promise<Post[]> {
 	const xml = await res.text();
 	const itemBlocks = xml.match(/<item>([\s\S]*?)<\/item>/g) ?? [];
 
-	return itemBlocks.map((block): Post => {
+	const posts = itemBlocks.map((block): Post => {
 		const titleRaw = block.match(/<title>([\s\S]*?)<\/title>/)?.[1] ?? '';
 		const title = parseCdata(titleRaw);
 
@@ -149,7 +150,13 @@ export async function fetchPosts(fetchFn: typeof fetch): Promise<Post[]> {
 			block.match(/<guid[^>]*>(https?:\/\/[^<]+)<\/guid>/)?.[1] ??
 			'';
 
-		const slug = extractSlug(link);
+		const legacySlug = extractSlug(link);
+		const guid = block.match(/<guid[^>]*>(https?:\/\/[^<]+)<\/guid>/)?.[1] ?? '';
+		const postId = extractSlug(guid);
+		const suffix = /^[a-f\d]+$/i.test(postId) ? `-${postId}` : '';
+		const slug = suffix && legacySlug.endsWith(suffix)
+			? legacySlug.slice(0, -suffix.length) || legacySlug
+			: legacySlug.replace(/-[a-f\d]{12,}$/i, '') || legacySlug;
 
 		const dateRaw = block.match(/<pubDate>([\s\S]*?)<\/pubDate>/)?.[1] ?? '';
 		const date = formatDate(dateRaw);
@@ -161,6 +168,15 @@ export async function fetchPosts(fetchFn: typeof fetch): Promise<Post[]> {
 		const contentHtml = fixInlineCode(fixCodeBlocks(sanitize(removeTracker(removeCover(rawHtml)))));
 		const excerpt = toExcerpt(contentHtml);
 
-		return { slug, title, link, date, excerpt, contentHtml, coverImage };
+		return { slug, legacySlug, title, link, date, excerpt, contentHtml, coverImage };
+	});
+
+	// Keep the original identifiers if two articles would otherwise share a URL.
+	const cleanSlugs = posts.map(({ slug }) => slug);
+	return posts.map((post, index) => {
+		const cleanSlug = cleanSlugs[index];
+		const collision = cleanSlugs.indexOf(cleanSlug) !== cleanSlugs.lastIndexOf(cleanSlug)
+			|| posts.some((other, otherIndex) => otherIndex !== index && other.legacySlug === cleanSlug);
+		return { ...post, slug: collision ? post.legacySlug : cleanSlug };
 	});
 }
